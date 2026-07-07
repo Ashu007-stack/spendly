@@ -2,6 +2,64 @@
 
 {% block title %}Spendly — Track Every Rupee{% endblock %}
 
+{% block head %}
+<style>
+    .video-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        background: rgba(15, 15, 15, 0.72);
+    }
+
+    .video-modal.is-open {
+        display: flex;
+    }
+
+    .video-modal-content {
+        position: relative;
+        width: min(920px, 100%);
+        background: #0f0f0f;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.35);
+    }
+
+    .video-modal-close {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        z-index: 1;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #0f0f0f;
+        font-size: 1.4rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .video-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+
+    .video-frame iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section class="hero">
@@ -20,7 +78,7 @@
         </p>
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
-            <a href="{{ url_for('login') }}" class="btn-ghost">See how it works</a>
+            <a href="#" class="btn-ghost" id="open-video-modal">See how it works</a>
         </div>
     </div>
     <div class="hero-visual">
@@ -73,6 +131,21 @@
     </div>
 </section>
 
+<div class="video-modal" id="video-modal" aria-hidden="true">
+    <div class="video-modal-content" role="dialog" aria-modal="true" aria-label="See how Spendly works">
+        <button type="button" class="video-modal-close" id="close-video-modal" aria-label="Close video">&times;</button>
+        <div class="video-frame">
+            <iframe
+                id="video-modal-frame"
+                data-src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0"
+                title="Spendly overview video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </div>
+</div>
+
 <section class="features">
     <div class="features-inner">
         <div class="feature-card">
@@ -101,4 +174,43 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var openButton = document.getElementById('open-video-modal');
+        var modal = document.getElementById('video-modal');
+        var closeButton = document.getElementById('close-video-modal');
+        var videoFrame = document.getElementById('video-modal-frame');
+
+        if (!openButton || !modal || !closeButton || !videoFrame) {
+            return;
+        }
+
+        function openModal(event) {
+            event.preventDefault();
+            videoFrame.src = videoFrame.dataset.src;
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            closeButton.focus();
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            videoFrame.src = '';
+            openButton.focus();
+        }
+
+        openButton.addEventListener('click', openModal);
+        closeButton.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+    }());
+</script>
 {% endblock %}
